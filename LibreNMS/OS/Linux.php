@@ -39,6 +39,7 @@ use LibreNMS\OS\Traits\VminfoVmware;
 use LibreNMS\OS\Traits\VminfoXcpNg;
 use LibreNMS\Polling\Method\DataSources\LibvirtDataSource;
 use LibreNMS\Util\Number;
+use LibreNMS\Util\Oid;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
@@ -258,6 +259,62 @@ class Linux extends Shared\Unix implements VminfoDiscovery
             'group' => $sensor[7] ?? null,
             'states' => $states,
         ];
+    }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('owfs', SensorType::Temperature, SensorType::Humidity)]
+    protected function discoverOwfsSensors(): Collection
+    {
+        $response = SnmpQuery::numeric()->walk('NET-SNMP-EXTEND-MIB::nsExtendOutputFull')->throwIfConnectionError();
+        if ($response->exitCode !== 0 || $response->stderr !== '') {
+            throw new \RuntimeException('Incomplete OWFS SNMP extend walk: ' . $response->getErrorMessage());
+        }
+
+        $sensors = new Collection;
+        $prefix = '.1.3.6.1.4.1.8072.1.3.2.3.1.2.';
+        foreach ($response->values() as $oid => $value) {
+            if (! str_starts_with((string) $oid, $prefix)) {
+                continue;
+            }
+
+            $index = Oid::stringFromOid(substr((string) $oid, strlen($prefix)));
+            if (! preg_match('/^owfs-(.+)-(temp|hum)$/', $index, $parts)) {
+                continue;
+            }
+
+            $type = $parts[2] === 'temp' ? SensorType::Temperature : SensorType::Humidity;
+            $value = trim($value, " \t\n\r\0\x0B\"");
+            if (! is_numeric($value)) {
+                // A configured extend can temporarily fail to read its sensor.
+                $existing = $this->getDevice()->sensors()
+                    ->where('poller_type', 'snmp')
+                    ->where('sensor_class', $type->value)
+                    ->where('sensor_type', 'owfs')
+                    ->where('sensor_index', $index)
+                    ->first();
+                if ($existing !== null) {
+                    $sensors->push($existing);
+                }
+
+                continue;
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => $type->value,
+                'sensor_oid' => $oid,
+                'sensor_index' => $index,
+                'sensor_type' => 'owfs',
+                'sensor_descr' => $parts[1],
+                'sensor_multiplier' => 1,
+                'sensor_divisor' => 1,
+                'sensor_current' => $value,
+                'rrd_type' => 'GAUGE',
+            ]));
+        }
+
+        return $sensors;
     }
 
     /**

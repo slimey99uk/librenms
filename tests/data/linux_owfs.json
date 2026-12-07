@@ -1,0 +1,63 @@
+{
+    "sensors": {
+        "discovery": {
+            "sensors": [
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "humidity",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.4.1.8072.1.3.2.3.1.2.15.111.119.102.115.45.114.97.99.107.46.49.45.104.117.109",
+                    "sensor_index": "owfs-rack.1-hum",
+                    "sensor_type": "owfs",
+                    "sensor_source": "owfs",
+                    "sensor_descr": "rack.1",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 44.8849,
+                    "sensor_limit": 70,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": 30,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "temperature",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.4.1.8072.1.3.2.3.1.2.16.111.119.102.115.45.114.97.99.107.46.49.45.116.101.109.112",
+                    "sensor_index": "owfs-rack.1-temp",
+                    "sensor_type": "owfs",
+                    "sensor_source": "owfs",
+                    "sensor_descr": "rack.1",
+                    "group": null,
+                    "category": null,
+                    "sensor_divisor": 1,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 20.6875,
+                    "sensor_limit": 40.6875,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": 10.6875,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    }
+}

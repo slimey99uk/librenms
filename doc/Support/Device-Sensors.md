@@ -19,6 +19,22 @@ sensors.
     values when you add the device. Each environment is different and
     can need a change by the user.
 
+### OWFS sensors on Linux
+
+Use NET-SNMP extend to expose OWFS temperature and humidity readings.
+For example, add the following to `snmpd.conf`, using your own helper
+paths and sensor name.
+
+```text
+extend owfs-rack-temp /usr/local/bin/read-rack-temperature
+extend owfs-rack-hum /usr/local/bin/read-rack-humidity
+```
+
+Each helper must print a single number. Use Celsius for temperature and
+percent relative humidity for humidity. The SNMP daemon's user needs
+permission to run the helpers and read the OWFS sensors. After reloading
+the daemon, rediscover the Linux device in LibreNMS.
+
 ## Wireless Sensors
 
 Some wireless devices have a high value and a low value for their
